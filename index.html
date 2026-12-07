@@ -608,5 +608,43 @@
 
     init();
 </script>
+<script>
+(() => {
+  const KEY = 'taikakusa-profile-v1';
+  const SWAP_AB = false;
+  const keys = ['nameA','heightA','colorA','nameB','heightB','colorB'];
+  const elFor = key => {
+    const base = key.slice(0, -1);
+    let side = key.slice(-1);
+    if (SWAP_AB) side = side === 'A' ? 'B' : 'A';
+    const ids = [base + side, base + 'Input' + side,
+      side === 'A' ? {name:'nL',height:'hL',color:'cL'}[base]
+                   : {name:'nS',height:'hS',color:'cS'}[base]];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) return el;
+    }
+    return document.querySelectorAll('.' + base + '-input')[side === 'A' ? 0 : 1] || null;
+  };
+  const read = () => {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+    catch { return {}; }
+  };
+  const profile = read();
+  for (const key of keys) {
+    const el = elFor(key);
+    if (!el) continue;
+    if (typeof profile[key] === 'string' && profile[key] !== '') {
+      el.value = profile[key];
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    el.addEventListener('input', () => {
+      const next = read();
+      next[key] = el.value;
+      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
+    });
+  }
+})();
+</script>
 </body>
 </html>
